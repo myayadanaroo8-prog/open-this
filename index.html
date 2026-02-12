@@ -1,0 +1,163 @@
+from pathlib import Path
+
+html = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sweet Surprise</title>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; overflow: hidden; font-family: 'Poppins', sans-serif; text-align: center; background: #ffe6f2; }
+  .heart { position: fixed; font-size: 22px; animation: floatUp linear infinite; opacity: 0.9; pointer-events:none; }
+  @keyframes floatUp { 0%{ transform: translateY(100vh); opacity:1;} 100%{ transform: translateY(-10vh); opacity:0;} }
+
+  #content { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); background:white;
+             padding:30px; border-radius:25px; width:85%; max-width:450px;
+             box-shadow:0 5px 20px rgba(255,0,100,0.25); }
+
+  h1 { font-family:'Pacifico', cursive; font-size:2.2rem; margin-bottom:20px; color:#ff4d88; }
+
+  button { padding:14px 28px; margin:10px; font-size:1.3rem; font-weight:600;
+           cursor:pointer; border:none; border-radius:15px; transition:0.2s; }
+
+  #yesBtn { background:#ff4d88; color:white; }
+  #noBtn { background:white; color:#ff4d88; border:2px solid #ff4d88; }
+
+  .firework { position:fixed; width:6px; height:6px; border-radius:50%; animation:explode 1s ease-out forwards; }
+  @keyframes explode { 0%{ transform:scale(1); opacity:1;} 100%{ transform:scale(12); opacity:0;} }
+</style>
+</head>
+
+<body>
+
+<audio id="bgm" autoplay loop>
+  <source src="https://files.freemusicarchive.org/storage-freemusicarchive-org/music/no_curator/Kevin_MacLeod/Calming/Heartwarming.mp3" type="audio/mpeg">
+</audio>
+
+<div id="content">
+  <h1 id="question">Will you be my Valentine? 💖</h1>
+  <div id="buttons">
+    <button id="yesBtn">Yes</button>
+    <button id="noBtn">No</button>
+  </div>
+</div>
+
+<script>
+let noClicks = 0;
+
+const question = document.getElementById("question");
+const yesBtn = document.getElementById("yesBtn");
+const noBtn = document.getElementById("noBtn");
+const btnContainer = document.getElementById("buttons");
+
+// Floating hearts instead of GIFs
+const heartEmojis = ["🩷","🤍","🩵","❤️","🧡","💛","💚","🩶","♥️"];
+
+function createHeart() {
+  const h = document.createElement("div");
+  h.classList.add("heart");
+  h.textContent = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+  h.style.left = Math.random() * 100 + "vw";
+  h.style.fontSize = 20 + Math.random()*30 + "px";
+  h.style.animationDuration = 3 + Math.random()*4 + "s";
+  document.body.appendChild(h);
+  setTimeout(() => h.remove(), 7000);
+}
+setInterval(createHeart, 300);
+
+// Fireworks
+function firework(x, y) {
+  for (let i = 0; i < 25; i++) {
+    const spark = document.createElement("div");
+    spark.classList.add("firework");
+    spark.style.left = x + "px";
+    spark.style.top = y + "px";
+    spark.style.background = `hsl(${Math.random()*360}, 100%, 65%)`;
+    document.body.appendChild(spark);
+    setTimeout(() => spark.remove(), 900);
+  }
+}
+
+// Final YES messages
+const normalEndings = [
+"Awww I knew you'd say yes… come here, I wanna hug you forever 🤭💗",
+"Finally! I’ve been waiting. Now hand over your snacks 😌🍿",
+"You said YES? Perfect. Go buy me chocolate now. I don’t make the rules 🍫😌💕",
+"YOU SAID YES HAHAHA you’re stuck with me now 🤣💞",
+"I’m literally kicking my feet and twirling my hair right now 😭💗",
+"YES??? omg you’re so cute I can’t breathe 🤣💘",
+"Thank you for saying yes… you made my whole day ❤️",
+"Yessss 😏 now come here… I owe you a kiss.",
+"Took you long enough 😤 you made me suffer but fine… I forgive you 😌💞",
+"YAYYYY 💗🎉 ok now I’m stealing your hoodie."
+];
+
+const rareEndings = [
+"I like you way more than I pretend to… don’t make me say it again 😳❤️",
+"From this day forth… you are my Valentine, my sunshine, my emotional support human 😭💘",
+"You got the rare ending. Now you owe me *two* chocolates 😌🍫🍫💖"
+];
+
+// No-click special endings
+function noClickEnding() {
+  if (noClicks <= 2) return "You played with me, hmm? 😒 But fine… I still like you 💗";
+  if (noClicks <= 5) return "You made me suffer 😭 you better hug me for 10 minutes straight now 💞";
+  return "Oh NOW you say yes?? After torturing me?? We’re fighting… but also I love you 😭💗😤";
+}
+
+// YES BUTTON
+yesBtn.addEventListener("click", () => {
+
+  // 1% chance rare ending
+  if (Math.random() < 0.01) {
+    question.textContent = rareEndings[Math.floor(Math.random()*rareEndings.length)];
+  } else {
+    // If they clicked No before choosing Yes → use special ending
+    if (noClicks > 0 && Math.random() < 0.3) {
+      question.textContent = noClickEnding();
+    } else {
+      // Normal random ending
+      question.textContent = normalEndings[Math.floor(Math.random()*normalEndings.length)];
+    }
+  }
+
+  btnContainer.innerHTML = "";
+  setInterval(() => {
+    firework(Math.random()*window.innerWidth, Math.random()*window.innerHeight);
+  }, 300);
+});
+
+// NO BUTTON
+noBtn.addEventListener("click", () => {
+  noClicks++;
+
+  const yesSize = parseFloat(window.getComputedStyle(yesBtn).fontSize);
+  const noSize = parseFloat(window.getComputedStyle(noBtn).fontSize);
+
+  yesBtn.style.fontSize = (yesSize * 1.6) + "px";
+  noBtn.style.fontSize = (noSize * 0.6) + "px";
+
+  if (noClicks === 1) question.textContent = "Are you suuure? 🥺💗";
+  else if (noClicks === 2) question.textContent = "Really REALLY sure?? 😢💞";
+  else if (noClicks === 3) question.textContent = "You're breaking my heart 😭💗";
+  else {
+    question.textContent = "No more NO 😤 Choose YES 💕";
+    btnContainer.innerHTML = `
+      <button id="yes1" style="font-size:2rem;background:#ff4d88;color:white;border:none;border-radius:12px;padding:14px 28px;">Yes</button>
+      <button id="yes2" style="font-size:2rem;background:#ff4d88;color:white;border:none;border-radius:12px;padding:14px 28px;">Yes</button>
+    `;
+    document.getElementById("yes1").onclick = () => yesBtn.click();
+    document.getElementById("yes2").onclick = () => yesBtn.click();
+  }
+});
+</script>
+
+</body>
+</html>
+"""
+
+path = Path("/mnt/data/sweetsurprise_final_v2.html")
+path.write_text(html)
+
+path
